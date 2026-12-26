@@ -3,7 +3,7 @@
   "$id": "https://raw.githubusercontent.com/gestures-space/litten-kinematics/main/schema/manifest.schema.json",
   "title": "Litten rig plugin manifest",
   "description": "The manifest.json5 of a Litten rig plugin, for Litten 3.0.1 (rig ABI v3).",
-  "$comment": "Litten also checks rules this schema cannot express: unique IDs, keys and names, rig parents declared first, min <= default <= max, a segmented default within its options, valid visible_if and section targets without cycles, different send and listen ports, at most 32 meters and a 64 KiB file. Litten counts most text limits in UTF-8 bytes, while maxLength counts characters. Litten reserves the built-in stage IDs such as litten.skeleton.",
+  "$comment": "Litten also checks rules this schema cannot express: unique IDs, keys, names and OSC addresses, rig parents declared first, min <= default <= max, a segmented default within its options, valid visible_if and section targets without cycles, different send and listen ports, at most 32 meters and a 64 KiB file. IDs, control keys, OSC addresses and VMC names must also become valid, distinct WGSL names. Avoid WGSL keywords such as switch, IDs and keys that start with a digit, names without ASCII letters or digits, and names that differ only in case or punctuation. Write integers without a decimal point: this schema accepts 90.0 but Litten does not. Leave optional fields out instead of using null. Litten counts most text limits in UTF-8 bytes, while maxLength counts characters. Litten reserves the built-in stage IDs such as litten.skeleton.",
   "type": "object",
   "required": [ "id", "name", "version" ],
   "additionalProperties": false,
@@ -17,14 +17,15 @@
     "id": {
       "description": "Unique plugin ID. Lowercase letters, digits, '.', '_' and '-', without '..'.",
       "type": "string",
-      "pattern": "^(?!\\.$)(?!.*\\.\\.)[a-z0-9._-]{1,64}$",
+      "maxLength": 64,
+      "pattern": "^\\.?[a-z0-9_-]+(\\.[a-z0-9_-]+)*\\.?$",
       "examples": [ "example.ribbon" ]
     },
     "name": { "description": "Display name.", "type": "string", "minLength": 1, "maxLength": 80 },
     "version": {
       "description": "Version in ASCII. Semantic versioning is recommended.",
       "type": "string",
-      "pattern": "^[\\u0000-\\u007F]{1,32}$",
+      "pattern": "^[\u0000-\u007F]{1,32}$",
       "examples": [ "1.0.0" ]
     },
     "author": { "description": "Author name.", "type": "string", "maxLength": 128, "default": "" },
@@ -32,7 +33,7 @@
       "description": "Link to the author. Must use https.",
       "type": "string",
       "maxLength": 200,
-      "pattern": "^(https://[^\\s\\u0000-\\u001F\\u007F-\\u009F]+)?$",
+      "pattern": "^(https://[^\\s\u0000-\u001f\u007F-\u009F]+)?$",
       "default": ""
     },
     "description": {
@@ -205,7 +206,7 @@
   ],
   "definitions": {
     "id": {
-      "description": "Lowercase letters, digits, '.', '_' and '-'.",
+      "description": "Lowercase letters, digits, '.', '_' and '-'. Also becomes a WGSL name. Do not start it with a digit or use a WGSL keyword.",
       "type": "string",
       "pattern": "^[a-z0-9._-]{1,64}$"
     },
@@ -290,14 +291,14 @@
           "maxLength": 128
         },
         "parent": {
-          "description": "A body bone, or 'custom:<id>' for a rig declared earlier in the list.",
+          "description": "A body bone, or 'custom:<id>' for a rig declared earlier in the list. A bone's joint is its far end. Head is the top of the head and UpperChest is the base of the neck.",
           "anyOf": [
             { "$ref": "#/definitions/body_part" },
             { "type": "string", "pattern": "^custom:[a-z0-9._-]{1,64}$" }
           ]
         },
         "rest_offset_m": {
-          "description": "Offset from the parent joint in the parent's frame, as [right, forward, up] in metres.",
+          "description": "Suggested offset from the parent joint, as [right, forward, up] in metres in the parent's frame. WGSL reads it as RIG_<ID>_REST_OFFSET and has to apply it.",
           "type": "array",
           "minItems": 3,
           "maxItems": 3,
@@ -323,7 +324,7 @@
           "maximum": 3
         },
         "default_color_argb": {
-          "description": "Color in the 3D view as 0xAARRGGBB. 0 uses the Litten palette.",
+          "description": "Suggested color as 0xAARRGGBB. WGSL reads it as RIG_<ID>_COLOR and has to pass it on with the pose. 0 uses the Litten palette.",
           "type": "integer",
           "minimum": 0,
           "maximum": 4294967295,
@@ -340,7 +341,7 @@
           "description": "Full parameter address, without spaces or OSC wildcards.",
           "type": "string",
           "maxLength": 128,
-          "pattern": "^/avatar/parameters/[^\\u0000-\\u0020\\u007F#*,?\\[\\]{}]+$"
+          "pattern": "^/avatar/parameters/[^\u0000- \u007F#*,?\\[\\]{}]+$"
         },
         "value_type": { "description": "Type of the VRChat parameter.", "enum": [ "float", "int", "bool" ] },
         "description": {
@@ -361,7 +362,7 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 128,
-          "pattern": "^[^\\u0000]+$"
+          "pattern": "^[^\u0000]+$"
         },
         "description": {
           "description": "What the output drives.",
@@ -393,7 +394,7 @@
           "default": ""
         },
         "section": {
-          "description": "Key or section tag of a 'section' control that groups this one.",
+          "description": "Key or section tag of the 'section' control that groups this one. On a 'section' control, an extra tag for that group.",
           "allOf": [ { "$ref": "#/definitions/id" } ]
         },
         "kind": { "$ref": "#/definitions/control_kind" },

@@ -2,7 +2,7 @@
 
 The body solver, tracker filter and output mappings from [Litten](https://gestures.space), written in WGSL with JSON5 manifests. Litten turns motion tracker readings into a full-body pose. These are the built-in programs that do that work. Litten interprets them on the CPU.
 
-The files match Litten 3.0.1 (rig ABI v3).
+The files match Litten 3.0.1 (rig ABI v3) and need that version or later.
 
 ## Plugins
 
@@ -20,7 +20,7 @@ Each folder in `plugins/` holds a `manifest.json5` and a `plugin.wgsl`.
 
 ## SDK
 
-`sdk/` holds the WGSL helpers that the plugins call, such as `pose_set`, `digit_local` and `output_bind`. Litten adds the right ones to each plugin when it builds it. They are here for reference. You do not need to copy them into a plugin.
+`sdk/` holds the WGSL helpers that the plugins call, such as `pose_set`, `digit_infer` and `output_bind`. Litten adds the right ones to each plugin when it builds it. They are here for reference. You do not need to copy them into a plugin.
 
 Some names appear in both places. `plugins/skeleton/plugin.wgsl` is the solver, and `sdk/skeleton.wgsl` is the set of functions it uses.
 
@@ -37,22 +37,22 @@ Some limits apply:
 
 - Do not add a `$schema` line to a manifest. Litten rejects fields it does not know. Set the schema in your validator or editor instead.
 - The JSON support in editors such as VS Code and Zed may report false errors on JSON5 syntax. It works with manifests written as plain JSON, which Litten also accepts.
-- A schema cannot check every rule, such as unique IDs or the order of rigs. Litten runs the full check when it loads a plugin.
+- A schema cannot check every rule, such as unique IDs or names that WGSL reserves. Litten runs the full check when it loads a plugin.
 
 ## Try a change
 
-The quickest way is inside [Litten](https://gestures.space/download). Open **Avatar → Rig plugins** and choose **Fork to Edit** on a solver.
+The quickest way is inside [Litten](https://gestures.space/download). Open **Avatar → Rig plugins** and choose the pencil (**Fork to Edit**) on a solver.
 
 To start from this repository on desktop:
 
 1. Copy a folder from `plugins/` to a place you can write to.
-2. In `manifest.json5`, change `id` to your own, such as `example.skeleton`. Litten reserves the built-in stage IDs and will not load a copy that still uses one.
+2. In `manifest.json5`, change `id` to your own, such as `example.skeleton`. Litten reserves the built-in stage IDs and will not load a copy that still uses one. Change `name` too, to tell your copy apart.
 3. In Litten, open **Avatar → Rig plugins → Open folder** and choose your copy.
-4. Select your version to make it active. **Restore default** returns to the built-in one.
+4. Choose **Use this solver**, **Use this mapping** or **Use this filter**. To go back, choose **Restore default**, or **Turn filtering off** for a filter. An extension such as `demo_ribbon` starts when you open it.
 
-For a first edit, change `NECK_SHARE` in `plugins/skeleton/plugin.wgsl` from `0.5` to `0.25`. The neck then takes a smaller share of each head turn.
+For a first edit, copy the `skeleton` folder and change `NECK_SHARE` in its `plugin.wgsl` from `0.5` to `0.25`. The neck then takes a smaller share of each head turn.
 
-These files do not compile on their own. Litten generates the remaining bindings and data structures from the manifest when it builds a plugin.
+These files do not compile on their own. Litten adds the remaining bindings, constants and data structures when it builds a plugin. Some are fixed for each kind of plugin, such as `OUT_WAIST` and `Motion`. Others come from the manifest.
 
 ## Conventions
 

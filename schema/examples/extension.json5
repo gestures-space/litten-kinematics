@@ -12,11 +12,13 @@
       id: 'antenna',
       name: 'Antenna',
       parent: 'Head',
-      // Right, forward and up from the head joint, in metres.
-      rest_offset_m: [0, 0, 0.2],
+      // Right, forward and up from the top of the head, in metres. This is 5 cm to the right.
+      // plugin.wgsl has to apply it. It is available there as RIG_ANTENNA_REST_OFFSET.
+      rest_offset_m: [0.05, 0, 0],
       // Without min_length_m and max_length_m, the user can set 0.05 to 0.6 m here.
       default_length_m: 0.2,
-      // 0xAARRGGBB. Leave it out to use the Litten palette.
+      // 0xAARRGGBB. plugin.wgsl has to pass RIG_ANTENNA_COLOR on with the pose.
+      // Leave it out to use the Litten palette.
       default_color_argb: 0xFF4FC3F7,
     },
   ],

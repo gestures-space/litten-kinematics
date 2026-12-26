@@ -2,7 +2,8 @@
 // Save it as manifest.json5 beside a copy of plugins/vrchat_osc/plugin.wgsl to use it.
 {
   id: 'example.vrchat_osc',
-  // The steam_vr kind works the same way. The vmc kind needs two panels, vmc and vmc_trackers.
+  // The steam_vr kind takes one panel too, with 'driver' instead of 'endpoint' and 'osc_query',
+  // and no network settings in its preset. The vmc kind needs two panels, vmc and vmc_trackers.
   kind: 'vrchat_osc',
   name: 'Example VRChat Mapping',
   version: '1.0.0',
