@@ -1,6 +1,6 @@
 # Litten kinematics
 
-The body solver, tracker filter and output mappings from [Litten](https://gestures.space), written in WGSL with JSON5 manifests. Litten turns motion tracker readings into a full-body pose. These are the built-in interpreted on CPU programs that do that work.
+The body solver, tracker filter and output mappings from [Litten](https://gestures.space), written in WGSL with JSON5 manifests. Litten turns motion tracker readings into a full-body pose. These are the built-in programs that do that work. Litten interprets them on the CPU.
 
 The files match Litten 3.0.1 (rig ABI v3).
 
