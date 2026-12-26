@@ -24,8 +24,9 @@ An extension runs after the body is solved. It can read trackers, add bones to t
 
 - **Start from the example.** Under **Avatar → Rig plugins → Example extensions**, install **Spring Ribbon** and fork it. This is the `demo_ribbon` plugin in this repository. It has three linked segments, spring physics, an optional tracker, VRChat and VMC outputs, and controls.
 - **Start from a template.** Choose **New plugin** for a small working extension.
+- **Read a tracked example.** [`examples/tracked_tail`](examples/tracked_tail) is a two-segment tail with an optional tracker, a VRChat output and several controls. Download the folder and load it with **Open folder**.
 
-The [rig plugin guide](https://gestures.space/rig-plugins) explains the manifest, the plugin kinds and the SDK.
+The [rig plugin guide](https://gestures.space/rig-plugins) walks through a first plugin. The [plugin reference](docs/reference.md) covers the SDK, manifest fields, limits, error codes and the sandbox.
 
 ## What is in this repository
 

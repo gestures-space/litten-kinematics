@@ -1,0 +1,85 @@
+// Two-segment tail driven by one optional tracker (rig ABI v3)
+{
+  id: 'example.tracked_tail',
+  name: 'Tracked Tail',
+  version: '1.0.0',
+  author: 'Example Author',
+  author_url: 'https://example.com/example-tail',
+  description: 'One tracker driving a 2-segment virtual tail.',
+  trackers: [
+    {
+      id: 'tail_base',
+      name: 'Tail Base',
+      parent: 'Pelvis',
+      default_mount_deg: -180,
+      description: 'Optional tracker near the tail root.',
+    },
+  ],
+  rigs: [
+    {
+      id: 'tail',
+      name: 'Tail Base',
+      parent: 'Pelvis',
+      rest_offset_m: [0.0, -0.1, -0.05],
+      default_length_m: 0.18,
+    },
+    {
+      id: 'tail_tip',
+      name: 'Tail Tip',
+      parent: 'custom:tail',
+      default_length_m: 0.18,
+    },
+  ],
+  vrchat_osc: [
+    {
+      address: '/avatar/parameters/ExampleTailYaw',
+      value_type: 'float',
+      description: 'Normalized tail yaw',
+    },
+  ],
+  controls: [
+    {
+      key: 'drive_mode',
+      label: 'Drive Mode',
+      kind: {
+        type: 'segmented',
+        options: ['Smooth', 'Direct'],
+        default: 0,
+      },
+    },
+    {
+      key: 'tail_sensitivity',
+      label: 'Sensitivity',
+      kind: {
+        type: 'slider',
+        min: 0.2,
+        max: 2.5,
+        step: 0.05,
+        default: 1.0,
+        unit: 'x',
+      },
+    },
+    {
+      key: 'damping',
+      label: 'Smoothing',
+      kind: {
+        type: 'slider',
+        min: 0.0,
+        max: 0.95,
+        step: 0.05,
+        default: 0.5,
+      },
+      visible_if: { control_key: 'drive_mode', equals: 0 },
+    },
+    {
+      key: 'reset_tail',
+      label: 'Reset Tail',
+      kind: { type: 'button', style: 'secondary' },
+    },
+    {
+      key: 'meter_tail_yaw',
+      label: 'Tail Yaw',
+      kind: { type: 'meter', min: -1.0, max: 1.0 },
+    },
+  ],
+}
