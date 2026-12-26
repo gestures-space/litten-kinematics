@@ -24,6 +24,21 @@ Each folder in `plugins/` holds a `manifest.json5` and a `plugin.wgsl`.
 
 Some names appear in both places. `plugins/skeleton/plugin.wgsl` is the solver, and `sdk/skeleton.wgsl` is the set of functions it uses.
 
+## Manifest schema
+
+[`schema/manifest.schema.json`](schema/manifest.schema.json) describes every field of `manifest.json5`, with types, defaults and limits. It is a JSON Schema (draft-07). Use it with a validator that reads JSON5.
+
+Two commented examples show options that the built-in plugins leave out:
+
+- [`extension.json5`](schema/examples/extension.json5) has a rig color, an `int` OSC parameter, button styles and a control that a switch shows or hides.
+- [`output.json5`](schema/examples/output.json5) has a `stream` panel with a `preset`.
+
+Some limits apply:
+
+- Do not add a `$schema` line to a manifest. Litten rejects fields it does not know. Set the schema in your validator or editor instead.
+- The JSON support in editors such as VS Code and Zed may report false errors on JSON5 syntax. It works with manifests written as plain JSON, which Litten also accepts.
+- A schema cannot check every rule, such as unique IDs or the order of rigs. Litten runs the full check when it loads a plugin.
+
 ## Try a change
 
 The quickest way is inside [Litten](https://gestures.space/download). Open **Avatar → Rig plugins** and choose **Fork to Edit** on a solver.

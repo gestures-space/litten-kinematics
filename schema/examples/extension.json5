@@ -1,0 +1,43 @@
+// An extension manifest that shows the options Spring Ribbon leaves out.
+// Save it as manifest.json5 beside a plugin.wgsl to use it.
+{
+  schema_version: 1, // Optional. 1 is the only version.
+  kind: 'extension', // Optional. This is the default.
+  id: 'example.extension',
+  name: 'Example Extension',
+  version: '1.0.0',
+
+  rigs: [
+    {
+      id: 'antenna',
+      name: 'Antenna',
+      parent: 'Head',
+      // Right, forward and up from the head joint, in metres.
+      rest_offset_m: [0, 0, 0.2],
+      // Without min_length_m and max_length_m, the user can set 0.05 to 0.6 m here.
+      default_length_m: 0.2,
+      // 0xAARRGGBB. Leave it out to use the Litten palette.
+      default_color_argb: 0xFF4FC3F7,
+    },
+  ],
+
+  vrchat_osc: [
+    // The third OSC type, beside 'float' and 'bool'.
+    { address: '/avatar/parameters/AntennaMode', value_type: 'int', description: 'Selected mode' },
+  ],
+
+  controls: [
+    { key: 'wobble', label: 'Wobble', kind: { type: 'switch', default: true } },
+    {
+      key: 'wobble_amount',
+      label: 'Amount',
+      description: 'How far the antenna moves.', // Help text for this control.
+      kind: { type: 'slider', min: 0, max: 1, step: 0.05, default: 0.5 },
+      // Shown while the switch is on. Use 0 for off.
+      visible_if: { control_key: 'wobble', equals: 1 },
+    },
+    // Button styles are 'secondary' (the default), 'primary' and 'destructive'.
+    { key: 'calibrate', label: 'Calibrate', kind: { type: 'button', style: 'primary' } },
+    { key: 'clear', label: 'Clear calibration', kind: { type: 'button', style: 'destructive' } },
+  ],
+}

@@ -1,0 +1,763 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/gestures-space/litten-kinematics/main/schema/manifest.schema.json",
+  "title": "Litten rig plugin manifest",
+  "description": "The manifest.json5 of a Litten rig plugin, for Litten 3.0.1 (rig ABI v3).",
+  "$comment": "Litten also checks rules this schema cannot express: unique IDs, keys and names, rig parents declared first, min <= default <= max, a segmented default within its options, valid visible_if and section targets without cycles, different send and listen ports, at most 32 meters and a 64 KiB file. Litten counts most text limits in UTF-8 bytes, while maxLength counts characters. Litten reserves the built-in stage IDs such as litten.skeleton.",
+  "type": "object",
+  "required": [ "id", "name", "version" ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "description": "Manifest format version.", "const": 1, "default": 1 },
+    "kind": {
+      "description": "What the plugin does. An extension adds rigs and outputs to the solved body. Every other kind replaces one built-in stage.",
+      "enum": [ "extension", "filter", "skeleton", "digits", "vrchat_osc", "steam_vr", "vmc" ],
+      "default": "extension"
+    },
+    "id": {
+      "description": "Unique plugin ID. Lowercase letters, digits, '.', '_' and '-', without '..'.",
+      "type": "string",
+      "pattern": "^(?!\\.$)(?!.*\\.\\.)[a-z0-9._-]{1,64}$",
+      "examples": [ "example.ribbon" ]
+    },
+    "name": { "description": "Display name.", "type": "string", "minLength": 1, "maxLength": 80 },
+    "version": {
+      "description": "Version in ASCII. Semantic versioning is recommended.",
+      "type": "string",
+      "pattern": "^[\\u0000-\\u007F]{1,32}$",
+      "examples": [ "1.0.0" ]
+    },
+    "author": { "description": "Author name.", "type": "string", "maxLength": 128, "default": "" },
+    "author_url": {
+      "description": "Link to the author. Must use https.",
+      "type": "string",
+      "maxLength": 200,
+      "pattern": "^(https://[^\\s\\u0000-\\u001F\\u007F-\\u009F]+)?$",
+      "default": ""
+    },
+    "description": {
+      "description": "Short summary of the plugin.",
+      "type": "string",
+      "maxLength": 256,
+      "default": ""
+    },
+    "trackers": {
+      "description": "Physical tracker inputs. Extensions only.",
+      "type": "array",
+      "maxItems": 32,
+      "items": { "$ref": "#/definitions/tracker" },
+      "default": []
+    },
+    "rigs": {
+      "description": "Virtual bones shown in the 3D view. Extensions only.",
+      "type": "array",
+      "maxItems": 32,
+      "items": { "$ref": "#/definitions/rig" },
+      "default": []
+    },
+    "vrchat_osc": {
+      "description": "VRChat avatar parameters. For the extension and vrchat_osc kinds.",
+      "type": "array",
+      "maxItems": 64,
+      "items": { "$ref": "#/definitions/osc_parameter" },
+      "default": []
+    },
+    "vmc_bones": {
+      "description": "Extra VMC bones. For the extension and vmc kinds.",
+      "type": "array",
+      "maxItems": 32,
+      "items": { "$ref": "#/definitions/vmc_name" },
+      "default": []
+    },
+    "vmc_blends": {
+      "description": "VMC blendshapes. For the extension and vmc kinds.",
+      "type": "array",
+      "maxItems": 64,
+      "items": { "$ref": "#/definitions/vmc_name" },
+      "default": []
+    },
+    "controls": {
+      "description": "Settings and live values in the plugin inspector.",
+      "type": "array",
+      "maxItems": 64,
+      "items": { "$ref": "#/definitions/control" },
+      "default": []
+    },
+    "stream": {
+      "description": "Panel layout in Stream. For the vrchat_osc, steam_vr and vmc kinds. Leave it out to use the built-in layout.",
+      "type": "array",
+      "maxItems": 2,
+      "items": { "$ref": "#/definitions/stream_panel" },
+      "default": []
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "type": "object",
+        "required": [ "kind" ],
+        "properties": { "kind": { "enum": [ "filter", "skeleton", "digits", "vrchat_osc", "steam_vr", "vmc" ] } }
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "trackers": { "type": "array", "maxItems": 0 },
+          "rigs": { "type": "array", "maxItems": 0 }
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "required": [ "kind" ],
+        "properties": { "kind": { "enum": [ "filter", "skeleton", "digits", "steam_vr", "vmc" ] } }
+      },
+      "then": { "type": "object", "properties": { "vrchat_osc": { "type": "array", "maxItems": 0 } } }
+    },
+    {
+      "if": {
+        "type": "object",
+        "required": [ "kind" ],
+        "properties": { "kind": { "enum": [ "filter", "skeleton", "digits", "steam_vr", "vrchat_osc" ] } }
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "vmc_bones": { "type": "array", "maxItems": 0 },
+          "vmc_blends": { "type": "array", "maxItems": 0 }
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "required": [ "kind" ],
+        "properties": { "kind": { "enum": [ "vrchat_osc", "steam_vr", "vmc" ] } }
+      },
+      "else": { "type": "object", "properties": { "stream": { "type": "array", "maxItems": 0 } } }
+    },
+    {
+      "if": {
+        "type": "object",
+        "required": [ "kind" ],
+        "properties": { "kind": { "const": "vrchat_osc" } }
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "stream": {
+            "type": "array",
+            "maxItems": 1,
+            "items": { "type": "object", "properties": { "output": { "const": "vrchat_osc" } } }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "required": [ "kind" ],
+        "properties": { "kind": { "const": "steam_vr" } }
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "stream": {
+            "type": "array",
+            "maxItems": 1,
+            "items": { "type": "object", "properties": { "output": { "const": "steam_vr" } } }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "required": [ "kind", "stream" ],
+        "properties": { "kind": { "const": "vmc" }, "stream": { "type": "array", "minItems": 1 } }
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "stream": {
+            "allOf": [
+              {
+                "type": "array",
+                "contains": {
+                  "type": "object",
+                  "required": [ "output" ],
+                  "properties": { "output": { "const": "vmc" } }
+                }
+              },
+              {
+                "type": "array",
+                "contains": {
+                  "type": "object",
+                  "required": [ "output" ],
+                  "properties": { "output": { "const": "vmc_trackers" } }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "definitions": {
+    "id": {
+      "description": "Lowercase letters, digits, '.', '_' and '-'.",
+      "type": "string",
+      "pattern": "^[a-z0-9._-]{1,64}$"
+    },
+    "body_part": {
+      "description": "A bone in Litten's skeleton.",
+      "enum": [
+        "Pelvis", "Waist", "Spine", "Chest", "UpperChest", "Neck", "Head", "LeftHip",
+        "LeftUpperLeg", "LeftLowerLeg", "LeftFoot", "LeftBigToeTarsal", "LeftBigToeMetatarsal",
+        "LeftBigToeProximal", "LeftBigToeDistal", "LeftSecondToeTarsal", "LeftSecondToeMetatarsal",
+        "LeftSecondToeProximal", "LeftSecondToeIntermediate", "LeftSecondToeDistal",
+        "LeftThirdToeTarsal", "LeftThirdToeMetatarsal", "LeftThirdToeProximal",
+        "LeftThirdToeIntermediate", "LeftThirdToeDistal", "LeftFourthToeTarsal",
+        "LeftFourthToeMetatarsal", "LeftFourthToeProximal", "LeftFourthToeIntermediate",
+        "LeftFourthToeDistal", "LeftLittleToeTarsal", "LeftLittleToeMetatarsal",
+        "LeftLittleToeProximal", "LeftLittleToeIntermediate", "LeftLittleToeDistal", "RightHip",
+        "RightUpperLeg", "RightLowerLeg", "RightFoot", "RightBigToeTarsal", "RightBigToeMetatarsal",
+        "RightBigToeProximal", "RightBigToeDistal", "RightSecondToeTarsal",
+        "RightSecondToeMetatarsal", "RightSecondToeProximal", "RightSecondToeIntermediate",
+        "RightSecondToeDistal", "RightThirdToeTarsal", "RightThirdToeMetatarsal",
+        "RightThirdToeProximal", "RightThirdToeIntermediate", "RightThirdToeDistal",
+        "RightFourthToeTarsal", "RightFourthToeMetatarsal", "RightFourthToeProximal",
+        "RightFourthToeIntermediate", "RightFourthToeDistal", "RightLittleToeTarsal",
+        "RightLittleToeMetatarsal", "RightLittleToeProximal", "RightLittleToeIntermediate",
+        "RightLittleToeDistal", "LeftShoulder", "LeftUpperArm", "LeftLowerArm", "LeftHand",
+        "LeftThumbCarpal", "LeftThumbMetacarpal", "LeftThumbProximal", "LeftThumbDistal",
+        "LeftIndexCarpal", "LeftIndexMetacarpal", "LeftIndexProximal", "LeftIndexIntermediate",
+        "LeftIndexDistal", "LeftMiddleCarpal", "LeftMiddleMetacarpal", "LeftMiddleProximal",
+        "LeftMiddleIntermediate", "LeftMiddleDistal", "LeftRingCarpal", "LeftRingMetacarpal",
+        "LeftRingProximal", "LeftRingIntermediate", "LeftRingDistal", "LeftLittleCarpal",
+        "LeftLittleMetacarpal", "LeftLittleProximal", "LeftLittleIntermediate", "LeftLittleDistal",
+        "RightShoulder", "RightUpperArm", "RightLowerArm", "RightHand", "RightThumbCarpal",
+        "RightThumbMetacarpal", "RightThumbProximal", "RightThumbDistal", "RightIndexCarpal",
+        "RightIndexMetacarpal", "RightIndexProximal", "RightIndexIntermediate", "RightIndexDistal",
+        "RightMiddleCarpal", "RightMiddleMetacarpal", "RightMiddleProximal",
+        "RightMiddleIntermediate", "RightMiddleDistal", "RightRingCarpal", "RightRingMetacarpal",
+        "RightRingProximal", "RightRingIntermediate", "RightRingDistal", "RightLittleCarpal",
+        "RightLittleMetacarpal", "RightLittleProximal", "RightLittleIntermediate",
+        "RightLittleDistal"
+      ]
+    },
+    "tracker": {
+      "type": "object",
+      "required": [ "id", "name", "parent" ],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "name": {
+          "description": "Label for the tracker slot.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "parent": {
+          "description": "Bone the tracker is worn on.",
+          "allOf": [ { "$ref": "#/definitions/body_part" } ]
+        },
+        "default_mount_deg": {
+          "description": "Suggested mounting angle in whole degrees, clockwise from the front.",
+          "type": "integer",
+          "minimum": -180,
+          "maximum": 180,
+          "default": 0
+        },
+        "description": {
+          "description": "Where to wear the tracker.",
+          "type": "string",
+          "maxLength": 256,
+          "default": ""
+        }
+      }
+    },
+    "rig": {
+      "type": "object",
+      "required": [ "id", "name", "parent", "default_length_m" ],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "name": {
+          "description": "Label for the segment.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "parent": {
+          "description": "A body bone, or 'custom:<id>' for a rig declared earlier in the list.",
+          "anyOf": [
+            { "$ref": "#/definitions/body_part" },
+            { "type": "string", "pattern": "^custom:[a-z0-9._-]{1,64}$" }
+          ]
+        },
+        "rest_offset_m": {
+          "description": "Offset from the parent joint in the parent's frame, as [right, forward, up] in metres.",
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": { "type": "number" },
+          "default": [ 0, 0, 0 ]
+        },
+        "default_length_m": {
+          "description": "Segment length along local +Z, in metres.",
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 3
+        },
+        "min_length_m": {
+          "description": "Shortest length the user can set. Normally a quarter of the default when left out.",
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 3
+        },
+        "max_length_m": {
+          "description": "Longest length the user can set. Normally three times the default when left out, up to 3 m.",
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 3
+        },
+        "default_color_argb": {
+          "description": "Color in the 3D view as 0xAARRGGBB. 0 uses the Litten palette.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "default": 0
+        }
+      }
+    },
+    "osc_parameter": {
+      "type": "object",
+      "required": [ "address", "value_type" ],
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "description": "Full parameter address, without spaces or OSC wildcards.",
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^/avatar/parameters/[^\\u0000-\\u0020\\u007F#*,?\\[\\]{}]+$"
+        },
+        "value_type": { "description": "Type of the VRChat parameter.", "enum": [ "float", "int", "bool" ] },
+        "description": {
+          "description": "What the parameter drives.",
+          "type": "string",
+          "maxLength": 256,
+          "default": ""
+        }
+      }
+    },
+    "vmc_name": {
+      "type": "object",
+      "required": [ "name" ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "description": "Name sent to the VMC receiver.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[^\\u0000]+$"
+        },
+        "description": {
+          "description": "What the output drives.",
+          "type": "string",
+          "maxLength": 256,
+          "default": ""
+        }
+      }
+    },
+    "control": {
+      "type": "object",
+      "required": [ "key", "label", "kind" ],
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "description": "Unique key. Names the field in params() and the target of visible_if.",
+          "allOf": [ { "$ref": "#/definitions/id" } ]
+        },
+        "label": {
+          "description": "Label in the inspector.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "description": {
+          "description": "Help text for the control.",
+          "type": "string",
+          "maxLength": 256,
+          "default": ""
+        },
+        "section": {
+          "description": "Key or section tag of a 'section' control that groups this one.",
+          "allOf": [ { "$ref": "#/definitions/id" } ]
+        },
+        "kind": { "$ref": "#/definitions/control_kind" },
+        "visible_if": {
+          "description": "Show the control only while another one has a given value.",
+          "type": "object",
+          "required": [ "control_key", "equals" ],
+          "additionalProperties": false,
+          "properties": {
+            "control_key": {
+              "description": "Key of a 'switch' or 'segmented' control.",
+              "allOf": [ { "$ref": "#/definitions/id" } ]
+            },
+            "equals": {
+              "description": "0 or 1 for a switch, or the option index for a segmented control.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 31
+            }
+          }
+        }
+      }
+    },
+    "control_kind": {
+      "description": "Control type and its options.",
+      "type": "object",
+      "required": [ "type" ],
+      "properties": { "type": { "enum": [ "section", "switch", "slider", "segmented", "button", "meter" ] } },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "required": [ "type" ],
+            "properties": { "type": { "const": "section" } }
+          },
+          "then": { "$ref": "#/definitions/control_section" }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": [ "type" ],
+            "properties": { "type": { "const": "switch" } }
+          },
+          "then": { "$ref": "#/definitions/control_switch" }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": [ "type" ],
+            "properties": { "type": { "const": "slider" } }
+          },
+          "then": { "$ref": "#/definitions/control_slider" }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": [ "type" ],
+            "properties": { "type": { "const": "segmented" } }
+          },
+          "then": { "$ref": "#/definitions/control_segmented" }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": [ "type" ],
+            "properties": { "type": { "const": "button" } }
+          },
+          "then": { "$ref": "#/definitions/control_button" }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": [ "type" ],
+            "properties": { "type": { "const": "meter" } }
+          },
+          "then": { "$ref": "#/definitions/control_meter" }
+        }
+      ]
+    },
+    "control_section": {
+      "type": "object",
+      "required": [ "type" ],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "section" },
+        "collapsed_by_default": { "description": "Start with the group closed.", "type": "boolean", "default": false }
+      },
+      "description": "A heading that groups the controls whose section names it."
+    },
+    "control_switch": {
+      "type": "object",
+      "required": [ "type" ],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "switch" },
+        "default": { "description": "Initial state.", "type": "boolean", "default": false }
+      },
+      "description": "On or off. A bool in params()."
+    },
+    "control_slider": {
+      "type": "object",
+      "required": [ "type", "min", "max", "default" ],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "slider" },
+        "min": { "description": "Lowest value. Must be below max.", "type": "number" },
+        "max": { "description": "Highest value.", "type": "number" },
+        "step": { "description": "Distance between stops.", "type": "number", "minimum": 0, "default": 0 },
+        "default": { "description": "Initial value, from min to max.", "type": "number" },
+        "unit": {
+          "description": "Unit shown after the value.",
+          "type": "string",
+          "maxLength": 128,
+          "default": ""
+        }
+      },
+      "description": "A number in a range. An f32 in params()."
+    },
+    "control_segmented": {
+      "type": "object",
+      "required": [ "type", "options" ],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "segmented" },
+        "options": {
+          "description": "Labels in display order.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": { "type": "string", "minLength": 1, "maxLength": 128 }
+        },
+        "default": {
+          "description": "Index of the initial option, counted from 0.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 31,
+          "default": 0
+        }
+      },
+      "description": "One choice from a list. The option index as a u32 in params()."
+    },
+    "control_button": {
+      "type": "object",
+      "required": [ "type" ],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "button" },
+        "style": {
+          "description": "How the button looks.",
+          "enum": [ "secondary", "primary", "destructive" ],
+          "default": "secondary"
+        }
+      },
+      "description": "A one-frame action. A bool in params() that Litten clears after the step."
+    },
+    "control_meter": {
+      "type": "object",
+      "required": [ "type", "min", "max" ],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "meter" },
+        "min": { "description": "Low end of the bar. Must be below max.", "type": "number" },
+        "max": { "description": "High end of the bar.", "type": "number" },
+        "unit": {
+          "description": "Unit shown after the value.",
+          "type": "string",
+          "maxLength": 128,
+          "default": ""
+        }
+      },
+      "description": "A read-only live value written by the plugin."
+    },
+    "stream_panel": {
+      "type": "object",
+      "required": [ "output", "subtitle", "fields" ],
+      "additionalProperties": false,
+      "properties": {
+        "output": {
+          "description": "Destination this panel configures. The vmc kind needs both vmc and vmc_trackers.",
+          "enum": [ "vrchat_osc", "steam_vr", "vmc", "vmc_trackers" ]
+        },
+        "subtitle": {
+          "description": "One line that describes the destination.",
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "fields": {
+          "description": "Settings in display order. Each output needs all of its own settings. Only torso_bindings is optional.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "status", "points", "torso_bindings", "endpoint", "osc_query", "driver", "head",
+              "hands"
+            ]
+          }
+        },
+        "hint": { "description": "Extra advice below the settings.", "type": "string", "default": "" },
+        "preset": { "$ref": "#/definitions/stream_preset" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "required": [ "output" ],
+            "properties": { "output": { "const": "vrchat_osc" } }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "fields": {
+                "type": "array",
+                "items": { "enum": [ "status", "points", "endpoint", "osc_query", "torso_bindings" ] },
+                "allOf": [
+                  { "type": "array", "contains": { "const": "status" } },
+                  { "type": "array", "contains": { "const": "points" } },
+                  { "type": "array", "contains": { "const": "endpoint" } },
+                  { "type": "array", "contains": { "const": "osc_query" } }
+                ]
+              },
+              "preset": {
+                "type": "object",
+                "propertyNames": {
+                  "enum": [
+                    "enabled", "host", "port", "listen_port", "osc_query", "points", "estimated",
+                    "torso_bindings"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": [ "output" ],
+            "properties": { "output": { "const": "steam_vr" } }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "fields": {
+                "type": "array",
+                "items": { "enum": [ "status", "points", "driver", "torso_bindings" ] },
+                "allOf": [
+                  { "type": "array", "contains": { "const": "status" } },
+                  { "type": "array", "contains": { "const": "points" } },
+                  { "type": "array", "contains": { "const": "driver" } }
+                ]
+              },
+              "preset": {
+                "type": "object",
+                "propertyNames": { "enum": [ "enabled", "points", "estimated", "torso_bindings" ] }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": [ "output" ],
+            "properties": { "output": { "const": "vmc" } }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "fields": {
+                "type": "array",
+                "items": { "enum": [ "status", "endpoint" ] },
+                "allOf": [
+                  { "type": "array", "contains": { "const": "status" } },
+                  { "type": "array", "contains": { "const": "endpoint" } }
+                ]
+              },
+              "preset": { "type": "object", "propertyNames": { "enum": [ "enabled", "host", "port" ] } }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": [ "output" ],
+            "properties": { "output": { "const": "vmc_trackers" } }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "fields": {
+                "type": "array",
+                "items": { "enum": [ "status", "points", "endpoint", "head", "hands", "torso_bindings" ] },
+                "allOf": [
+                  { "type": "array", "contains": { "const": "status" } },
+                  { "type": "array", "contains": { "const": "points" } },
+                  { "type": "array", "contains": { "const": "endpoint" } },
+                  { "type": "array", "contains": { "const": "head" } },
+                  { "type": "array", "contains": { "const": "hands" } }
+                ]
+              },
+              "preset": {
+                "type": "object",
+                "propertyNames": {
+                  "enum": [
+                    "enabled", "host", "port", "points", "estimated", "head", "hands",
+                    "torso_bindings"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "stream_preset": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "description": "Turn the output on or off.", "type": "boolean" },
+        "host": {
+          "description": "IPv4 address to send to.",
+          "type": "string",
+          "pattern": "^(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])(\\.(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])){3}$"
+        },
+        "port": { "description": "Port to send to.", "allOf": [ { "$ref": "#/definitions/port" } ] },
+        "listen_port": {
+          "description": "Port to listen on. Must differ from port. vrchat_osc only.",
+          "allOf": [ { "$ref": "#/definitions/port" } ]
+        },
+        "osc_query": { "description": "Discover VRChat with OSCQuery. vrchat_osc only.", "type": "boolean" },
+        "points": {
+          "description": "Body points to send. An empty list clears the selection.",
+          "allOf": [ { "$ref": "#/definitions/points" } ]
+        },
+        "estimated": {
+          "description": "Points that may be sent as estimates when they have no tracker.",
+          "allOf": [ { "$ref": "#/definitions/points" } ]
+        },
+        "head": { "description": "Send the head pose. vmc_trackers only.", "type": "boolean" },
+        "hands": { "description": "Send the hand poses. vmc_trackers only.", "type": "boolean" },
+        "torso_bindings": {
+          "description": "Waist and chest offsets in millimetres. Shared by VRChat OSC, SteamVR and VMC trackers.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "waist_forward_mm": { "type": "integer", "minimum": -300, "maximum": 300 },
+            "waist_up_mm": { "type": "integer", "minimum": -300, "maximum": 300 },
+            "chest_forward_mm": { "type": "integer", "minimum": -300, "maximum": 300 },
+            "chest_up_mm": { "type": "integer", "minimum": -300, "maximum": 300 }
+          },
+          "minProperties": 1
+        }
+      },
+      "minProperties": 1,
+      "description": "Optional settings the user can review and apply in Stream. Litten never applies them on its own."
+    },
+    "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+    "points": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "waist", "chest", "left_knee", "right_knee", "left_foot", "right_foot", "left_elbow",
+          "right_elbow"
+        ]
+      }
+    }
+  }
+}
