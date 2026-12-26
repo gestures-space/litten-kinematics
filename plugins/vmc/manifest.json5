@@ -1,0 +1,25 @@
+{
+  id: 'litten.vmc',
+  kind: 'vmc',
+  name: 'VMC',
+  version: '1.0.0',
+  author: 'Litten',
+  description: 'Map the humanoid skeleton and standalone tracker poses for VMC receivers.',
+  // One plugin serves both destinations. Each has its own switch, host and port in Stream.
+  stream: [
+    {
+      output: 'vmc',
+      subtitle: 'Send the whole skeleton to VSeeFace, Warudo or another VMC receiver',
+      fields: ['status', 'endpoint'],
+      // Optional settings appear in Stream for review. Applying them requires confirmation.
+      // preset: { host: '127.0.0.1', port: 39539 },
+    },
+    {
+      output: 'vmc_trackers',
+      subtitle: 'Send tracker, controller and headset poses to a VMC performer',
+      fields: ['status', 'points', 'torso_bindings', 'endpoint', 'head', 'hands'],
+      // preset: { port: 39540, head: true, hands: true },
+      hint: 'Use a separate port for trackers when the receiver runs its own inverse kinematics.',
+    },
+  ],
+}

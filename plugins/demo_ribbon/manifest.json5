@@ -1,0 +1,51 @@
+// Permanent Litten release demo rig plugin manifest (ABI v3).
+// Right-handed Blender / ENU metres (+X right, +Y forward, +Z up).
+{
+  id: 'litten.demo_ribbon',
+  name: 'Spring Ribbon',
+  version: '1.0.0',
+  author: 'Litten',
+  author_url: 'https://gestures.space',
+  description: '3-segment damped secondary-motion ribbon anchored between the shoulder blades. Animates in Demo mode from chest motion and jumps, or from an optional tracker.',
+
+  trackers: [
+    { id: 'ribbon_tracker', name: 'Ribbon Tracker', parent: 'UpperChest', default_mount_deg: -180, description: 'Optional tracker mounted on the upper back or ribbon base.' },
+  ],
+
+  // UpperChest distal joint sits at the neck base (z = 1.443 m on a 1.70 m skeleton);
+  // rest_offset_m [0, -0.095, -0.06] attaches ribbon_1 cleanly between the shoulder blades (z = 1.383 m).
+  rigs: [
+    { id: 'ribbon_1', name: 'Ribbon 1', parent: 'UpperChest', rest_offset_m: [0.0, -0.095, -0.06], default_length_m: 0.14, min_length_m: 0.04, max_length_m: 0.45 },
+    { id: 'ribbon_2', name: 'Ribbon 2', parent: 'custom:ribbon_1', default_length_m: 0.14, min_length_m: 0.04, max_length_m: 0.45 },
+    { id: 'ribbon_3', name: 'Ribbon 3', parent: 'custom:ribbon_2', default_length_m: 0.14, min_length_m: 0.04, max_length_m: 0.45 },
+  ],
+
+  vrchat_osc: [
+    { address: '/avatar/parameters/RibbonPitch', value_type: 'float', description: 'Ribbon Pitch' },
+    { address: '/avatar/parameters/RibbonYaw', value_type: 'float', description: 'Ribbon Yaw' },
+    { address: '/avatar/parameters/RibbonAirborne', value_type: 'bool', description: 'Ribbon Airborne Lift' },
+  ],
+
+  vmc_bones: [
+    { name: 'Ribbon1', description: 'Ribbon 1' },
+    { name: 'Ribbon2', description: 'Ribbon 2' },
+    { name: 'Ribbon3', description: 'Ribbon 3' },
+  ],
+
+  vmc_blends: [
+    { name: 'RibbonSway', description: 'Ribbon Sway' },
+  ],
+
+  controls: [
+    { key: 'sec_ribbon', label: 'Ribbon Settings', section: 'ribbon', kind: { type: 'section', collapsed_by_default: false } },
+    { key: 'drive_mode', label: 'Drive Mode', section: 'ribbon', kind: { type: 'segmented', options: ['Spring', 'Direct'], default: 0 } },
+    { key: 'stiffness', label: 'Stiffness', section: 'ribbon', kind: { type: 'slider', default: 28.0, min: 6.0, max: 90.0, step: 1.0, unit: 'N/m' }, visible_if: { control_key: 'drive_mode', equals: 0 } },
+    { key: 'damping', label: 'Damping', section: 'ribbon', kind: { type: 'slider', default: 0.32, min: 0.05, max: 1.0, step: 0.01, unit: '' }, visible_if: { control_key: 'drive_mode', equals: 0 } },
+    { key: 'gravity_blend', label: 'Gravity Drape', section: 'ribbon', kind: { type: 'slider', default: 0.65, min: 0.0, max: 1.0, step: 0.05, unit: '' }, visible_if: { control_key: 'drive_mode', equals: 0 } },
+    { key: 'direct_gain', label: 'Direct Gain', section: 'ribbon', kind: { type: 'slider', default: 1.0, min: 0.2, max: 2.5, step: 0.05, unit: 'x' }, visible_if: { control_key: 'drive_mode', equals: 1 } },
+    { key: 'enable_vmc', label: 'VMC Extra Bones & Blend', section: 'ribbon', kind: { type: 'switch', default: true } },
+    { key: 'reset_spring', label: 'Reset Ribbon', section: 'ribbon', kind: { type: 'button', style: 'secondary' } },
+    { key: 'sec_telemetry', label: 'Live Telemetry', section: 'telemetry', kind: { type: 'section', collapsed_by_default: false } },
+    { key: 'meter_ribbon_sway', label: 'Ribbon Sway', section: 'telemetry', kind: { type: 'meter', min: 0.0, max: 1.0, unit: '' } },
+  ],
+}

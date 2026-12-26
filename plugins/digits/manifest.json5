@@ -1,0 +1,14 @@
+{
+  id: 'litten.digits',
+  kind: 'digits',
+  name: 'Litten',
+  version: '1.0.0',
+  author: 'Litten',
+  description: 'Infer missing finger and toe joints from trackers. Fork to change curl, joint limits, thumb motion or toe bends.',
+  // To try a live slider, put this object inside the controls array.
+  // { key: 'curl', label: 'Left index curl',
+  //   kind: { type: 'slider', min: 0, max: 1, step: 0.05, default: 0.6, unit: 'rad' } }
+  // Then add this line at the end of step() in plugin.wgsl, outside the loop.
+  // digit_local(FINGER_BONE_LEFT_INDEX_PROXIMAL, q_from_axis_angle(vec3f(0, -1, 0), params().curl));
+  controls: [],
+}

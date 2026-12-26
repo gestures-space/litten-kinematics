@@ -1,0 +1,18 @@
+{
+  id: 'litten.steam_vr',
+  kind: 'steam_vr',
+  name: 'SteamVR',
+  version: '1.0.0',
+  author: 'Litten',
+  description: 'Place virtual trackers relative to the SteamVR headset.',
+  // The local driver handles transport. Add WGSL parameters separately in controls.
+  stream: [
+    {
+      output: 'steam_vr',
+      subtitle: 'Send body points to SteamVR as virtual trackers',
+      fields: ['status', 'points', 'torso_bindings', 'driver'],
+      // Optional settings appear in Stream for review. Applying them requires confirmation.
+      // preset: { points: ['waist', 'left_foot', 'right_foot'], estimated: [] },
+    },
+  ],
+}

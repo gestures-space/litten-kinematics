@@ -1,0 +1,54 @@
+# Litten kinematics
+
+The body solver, tracker filter and output mappings from [Litten](https://gestures.space), written in WGSL with JSON5 manifests. Litten turns motion tracker readings into a full-body pose. These are the built-in interpreted on CPU programs that do that work.
+
+The files match Litten 3.0.1 (rig ABI v3).
+
+## Plugins
+
+Each folder in `plugins/` holds a `manifest.json5` and a `plugin.wgsl`.
+
+| Folder | What it does |
+| :--- | :--- |
+| [`filter`](plugins/filter) | Smooths tracker rotations before the solve. Off by default. |
+| [`skeleton`](plugins/skeleton) | Solves the spine, arms and legs, then foot contact, root placement and wrist reach. |
+| [`digits`](plugins/digits) | Fills in finger and toe joints that have no tracker. |
+| [`steam_vr`](plugins/steam_vr) | Places virtual trackers for SteamVR. |
+| [`vrchat_osc`](plugins/vrchat_osc) | Maps body points for VRChat OSC. |
+| [`vmc`](plugins/vmc) | Maps the humanoid avatar and trackers for VMC receivers. |
+| [`demo_ribbon`](plugins/demo_ribbon) | Spring Ribbon, an example extension with a three-segment ribbon on the upper back. |
+
+## SDK
+
+`sdk/` holds the WGSL helpers that the plugins call, such as `pose_set`, `digit_local` and `output_bind`. Litten adds the right ones to each plugin when it builds it. They are here for reference. You do not need to copy them into a plugin.
+
+Some names appear in both places. `plugins/skeleton/plugin.wgsl` is the solver, and `sdk/skeleton.wgsl` is the set of functions it uses.
+
+## Try a change
+
+The quickest way is inside [Litten](https://gestures.space/download). Open **Avatar → Rig plugins** and choose **Fork to Edit** on a solver.
+
+To start from this repository on desktop:
+
+1. Copy a folder from `plugins/` to a place you can write to.
+2. In `manifest.json5`, change `id` to your own, such as `example.skeleton`. Litten reserves the built-in stage IDs and will not load a copy that still uses one.
+3. In Litten, open **Avatar → Rig plugins → Open folder** and choose your copy.
+4. Select your version to make it active. **Restore default** returns to the built-in one.
+
+For a first edit, change `NECK_SHARE` in `plugins/skeleton/plugin.wgsl` from `0.5` to `0.25`. The neck then takes a smaller share of each head turn.
+
+These files do not compile on their own. Litten generates the remaining bindings and data structures from the manifest when it builds a plugin.
+
+## Conventions
+
+- Right-handed axes: +X right, +Y forward, +Z up
+- Distances in metres and angles in radians, unless a control states another unit
+- Unit quaternions stored as `xyzw`, rotating a vector by `q * v * conj(q)`
+
+The [rig plugin guide](https://gestures.space/rig-plugins) covers the manifest format, the plugin roles and the SDK.
+
+## License
+
+Copyright 2026 Gestures Inc.
+
+Licensed under the [Apache License 2.0](LICENSE). The license covers the files in this repository. It does not cover the Litten app, and it does not grant rights to the Litten name or logo.

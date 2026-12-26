@@ -1,0 +1,13 @@
+{
+  id: 'litten.skeleton',
+  kind: 'skeleton',
+  name: 'Litten',
+  version: '1.0.0',
+  author: 'Litten',
+  description: 'Solve the spine, legs, arms and hands. Fingers and toes follow in their own solver.',
+  // To tune the neck in the UI, put this object inside the controls array
+  // and replace NECK_SHARE in the q_slerp call with params().neck_share.
+  // { key: 'neck_share', label: 'Neck share',
+  //   kind: { type: 'slider', min: 0, max: 1, step: 0.01, default: 0.5 } }
+  controls: [],
+}

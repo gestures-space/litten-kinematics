@@ -1,0 +1,23 @@
+{
+  id: 'litten.vrchat_osc',
+  kind: 'vrchat_osc',
+  name: 'VRChat OSC',
+  version: '1.0.0',
+  author: 'Litten',
+  description: 'Map body points for VRChat OSC. Litten keeps your network and tracking preferences.',
+  // Reorder the fields to customize Stream. Add WGSL parameters separately in controls.
+  stream: [
+    {
+      output: 'vrchat_osc',
+      subtitle: 'Send body points to VRChat and receive the headset pose',
+      fields: ['status', 'points', 'torso_bindings', 'endpoint', 'osc_query'],
+      // Optional settings appear in Stream for review. Applying them requires confirmation.
+      // preset: {
+      //   host: '127.0.0.1', port: 9000, listen_port: 9001, osc_query: true,
+      //   // Shared by all three built-in tracker mappings. Values are in millimetres.
+      //   torso_bindings: { waist_forward_mm: 15, chest_up_mm: -5 },
+      // },
+      hint: 'Try hips and feet first. For a standalone headset, use its local network address as Host.',
+    },
+  ],
+}
